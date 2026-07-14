@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chatbot</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --panel: #14253d;
+      --panel-soft: #1f2b4d;
+      --text: #e8eef7;
+      --muted: #9fb6d2;
+      --accent: #4f9dff;
+      --accent-soft: rgba(79, 157, 255, 0.15);
+      --success: #14c38e;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top left, #21306e 0%, #0b132b 45%, #03060e 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .chat-shell {
+      width: min(980px, 100%);
+      background: linear-gradient(180deg, rgba(16, 25, 54, 0.98), rgba(18, 31, 62, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 640px;
+    }
+
+    .chat-header {
+      padding: 28px 32px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(10px);
+    }
+
+    .chat-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+    }
+
+    .chat-header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .chat-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 85%);
+    }
+
+    .message {
+      max-width: 78%;
+      padding: 18px 20px;
+      border-radius: 24px;
+      line-height: 1.65;
+      word-break: break-word;
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
+      border: 1px solid transparent;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: rgba(79, 157, 255, 0.1);
+      border-color: rgba(79, 157, 255, 0.35);
+      color: #e2f2ff;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .message.ai::before {
+      content: 'AI';
+      display: inline-flex;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .chat-footer {
+      display: grid;
+      gap: 16px;
+      padding: 24px 28px 28px;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+    }
+
+    #userInput {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    #userInput::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    #sendBtn {
+      min-width: 120px;
+      border: none;
+      border-radius: 18px;
+      padding: 0 24px;
+      background: linear-gradient(135deg, #4f9dff, #56d0ff);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 16px 30px rgba(79, 157, 255, 0.25);
+    }
+
+    #sendBtn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    #sendBtn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    #status {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    #loader {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    @media (max-width: 720px) {
+      .chat-shell {
+        min-height: 100vh;
+        border-radius: 0;
+      }
+
+      .chat-header,
+      .chat-footer {
+        padding: 18px 20px;
+      }
+
+      .chat-body {
+        padding: 18px 20px;
+      }
+
+      #sendBtn {
+        min-width: 100px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="chat-shell">
+    <header class="chat-header">
+      <div>
+        <h1>AI Chat</h1>
+        <p>Type your question and press Enter or Send to chat instantly.</p>
+      </div>
+      <div id="status">Ready to assist you</div>
+    </header>
+
+    <main class="chat-body" id="chatbox"></main>
+
+    <footer class="chat-footer">
+      <div class="input-row">
+        <input type="text" id="userInput" placeholder="Ask me anything..." autocomplete="off" />
+        <button id="sendBtn" type="button">Send</button>
+      </div>
+      <div id="loader">AI is thinking...</div>
+    </footer>
+  </div>
+
+  <script>
+    const input = document.getElementById('userInput');
+    const chatbox = document.getElementById('chatbox');
+    const loader = document.getElementById('loader');
+    const sendBtn = document.getElementById('sendBtn');
+    const status = document.getElementById('status');
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMsg();
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMsg);
+
+    async function sendMsg() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage(text, 'user');
+      input.value = '';
+      input.focus();
+      toggleLoading(true);
+
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await response.json();
+        const reply = data.response || 'Sorry, I could not process that.';
+        appendMessage(reply, 'ai');
+      } catch (error) {
+        appendMessage('Unable to reach the server. Please try again.', 'ai');
+        console.error(error);
+      } finally {
+        toggleLoading(false);
+      }
+    }
+
+    function appendMessage(message, role) {
+      const bubble = document.createElement('div');
+      bubble.className = `message ${role}`;
+      bubble.textContent = message;
+      chatbox.appendChild(bubble);
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function toggleLoading(isLoading) {
+      loader.style.display = isLoading ? 'block' : 'none';
+      sendBtn.disabled = isLoading;
+      status.textContent = isLoading ? 'Waiting for AI response...' : 'Ready to assist you';
+    }
+
+    input.focus();
+  </script>
+</body>
+
+</html>
